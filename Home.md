@@ -1,1 +1,17 @@
-Welcome to the DIYDesktopEnvironment wiki!
+# DIYDesktopEnvironment Wiki
+
+Documentation, troubleshooting records, and hardware invariants for **DIYDesktopEnvironment** — an Arch Linux + UWSM + Hyprland (`0.57.2`, Lua configuration) Wayland desktop managed via Home Manager (`$HOME/.config`).
+
+## Stack Overview
+
+| Component | Details |
+| :--- | :--- |
+| **OS & Session** | Arch Linux + UWSM + Hyprland `0.57.2` (`home-manager/dotfiles/hypr/hyprland.lua`) |
+| **Configuration Management** | Nix Home Manager flake (`$HOME/.config/home-manager`) with out-of-store symlinks |
+| **Desktop Shell** | Quickshell (Qt6/QML bar, launcher, snipping overlay) + AGS v3 / Astal GTK4 (quick settings, OSD, menus) |
+| **Visual Theme** | Catppuccin Mocha + Electric Blue, `Colloid-Catppuccin-Dark` icons |
+| **Graphics Architecture** | Dual-GPU Intel Iris Xe (iGPU) + NVIDIA GeForce RTX 3050 Ti Mobile (dGPU, `D3cold` on battery) |
+
+## Wiki Pages
+
+- [[Gaming and Hybrid GPU Troubleshooting|Gaming-and-Hybrid-GPU-Troubleshooting]] — Diagnosing and fixing cross-GPU PRIME tearing stutter in XWayland dGPU games (`6afa21e`), plus hybrid-GPU Hyprland invariants.
