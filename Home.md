@@ -16,4 +16,6 @@ Documentation, troubleshooting records, and hardware invariants for **DIYDesktop
 
 - [[Architecture and Dotfiles|Architecture-and-Dotfiles]] — Repository layout, Home Manager flake wiring, progressive-disclosure AI agent rules, 3-layer GitOps/rclone sync, and kernel/GRUB configuration.
 - [[Desktop Shell: Quickshell and AGS|Desktop-Shell-Quickshell-and-AGS]] — Quickshell + AGS v3 architecture split, status bar, Dynamic Island, unified launcher, snipping overlay, control panels, and verification commands.
+- [[Theming, SDDM, and Hyprlock|Theming-SDDM-and-Hyprlock]] — Dynamic theming (`matugen` + `awww`), One UI motion system, centralized touchpad/wheel scroll sync, `hyprlock-mocha` SDDM theme, Hyprlock live blur, and `hypridle` policy.
+- [[Power, Thermal, and Hardware|Power-Thermal-and-Hardware]] — HP Victus `8A26` 75W GPU TGP unlock, CPU RAPL thermal curve, Max Fan toggle, concurrent 5 GHz `diy-hotspot`, and Intel SOF/PipeWire/BlueZ audio stack.
 - [[Gaming and Hybrid GPU Troubleshooting|Gaming-and-Hybrid-GPU-Troubleshooting]] — Diagnosing and fixing cross-GPU PRIME tearing stutter in XWayland dGPU games (`6afa21e`), plus hybrid-GPU Hyprland invariants.
