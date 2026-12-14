@@ -8,8 +8,43 @@ This page documents verified troubleshooting findings and runtime invariants for
 | :--- | :--- |
 | **System** | HP Victus `8A26` (Intel Core i7-12700H + Intel Iris Xe iGPU + NVIDIA GeForce RTX 3050 Ti Mobile 4GB) |
 | **OS & Compositor** | Arch Linux, Hyprland `0.57.2` (Lua config at `$HOME/.config/home-manager/dotfiles/hypr/hyprland.lua`) |
-| **DRM Routing** | `AQ_DRM_DEVICES=/dev/dri/igpu:/dev/dri/dgpu` |
-| **Internal Panel** | `eDP-1` (`1920x1080@144Hz`, `vrrCapable: no`) |
+| **DRM Routing** | Dynamic via `$HOME/.config/uwsm/env` (`igpu:dgpu` undocked, `dgpu:igpu` docked on `HDMI-A-2`) |
+| **Displays** | Internal `eDP-1` (`1920x1080@144Hz`, `vrrCapable: no`, iGPU-wired) + External `HDMI-A-2` (`1920x1080@180Hz`, dGPU-wired) |
+
+---
+
+## Dynamic Dual-GPU Routing (`1eba1f6`) & PCIe Gen 4 x8 Unlock
+
+- **Hardware Topology:** The HP Victus `8A26` has no hardware MUX switch: `eDP-1` (`144Hz`) is wired to the Intel Iris Xe iGPU, while `HDMI-A-2` (`180Hz`) is wired to the NVIDIA RTX 3050 Ti Mobile dGPU.
+- **Session-Start DRM Selection (`$HOME/.config/uwsm/env`):** Inspects `/sys/class/drm/<dgpu_card>-*/status` at login:
+  - **Docked (`HDMI-A-2` connected):** Exports `AQ_DRM_DEVICES="/dev/dri/dgpu:/dev/dri/igpu"` for direct 180Hz output without cross-GPU PCIe copies (requires relogin after hotplug/unplug).
+  - **Undocked (laptop-only):** Falls back to `AQ_DRM_DEVICES="/dev/dri/igpu:/dev/dri/dgpu"` with Intel Mesa isolation to preserve NVIDIA `D3cold`.
+- **PCIe Gen 4 x8 (`16.0 GT/s`, ~15.75 GB/s) & Layer-Shell Fix:**
+  - Removed `pcie_aspm=off` from GRUB; `GRUB_CMDLINE_LINUX_DEFAULT` retains `nvidia_drm.modeset=1 nvidia_drm.fbdev=1` (which also eliminates black layer-shell/popup surfaces under `dgpu:igpu`).
+  - `/etc/modprobe.d/99-nvidia-rtd3.conf`: sets `NVreg_DynamicPowerManagement=0x02`, `NVreg_EnablePCIeGen3=1`, `PowerMizerDefaultAC=0x1`, and `PowerMizerDefault=0x3`.
+  - `/etc/udev/rules.d/80-nvidia-ac-pcie.rules`: sets `/sys/bus/pci/devices/0000:01:00.0/power/control` to `on` on AC (`Mains` `online=1`) and `auto` on battery (`online=0`) so `D3cold` stays intact.
+
+---
+
+## `HDMI-A-2` Auto-HDR & Fullscreen Black-Flicker Fix (`659c22f`)
+
+- **Symptom:** On Hyprland `0.57.2`, default `render:cm_auto_hdr = 1` triggers unintended HDR mode switches during fullscreen video playback in Brave, while `vrr = 2` / `direct_scanout = 2` renegotiate the HDMI link and cause 1–2s black flickers.
+- **Fix:** Lock `HDMI-A-2` to `bitdepth = 8`, `cm = "srgb"`, `misc.vrr = 0`, and `render.cm_auto_hdr = 0` on the desktop; toggle HDR explicitly on demand via `$HOME/.local/bin/hypr-hdr-toggle`.
+
+---
+
+## 4GB VRAM Exhaustion & `NVIDIA/open-gpu-kernel-modules#1540` (*Wuthering Waves* on `HDMI-A-2`)
+
+- **Symptom & Upstream Bug:** Under `dgpu:igpu`, desktop processes (Hyprland, Brave, Steam, Quickshell, Kitty) occupy ~484–492 MiB / 4096 MiB before game launch. Heavy DX12 titles (~3.7–3.8 GiB) hit the 4096 MiB ceiling, triggering `Failed to allocate NVKMS memory for GEM object` and kernel-space VA-space B-tree corruption (`NV_ERR_INSERT_DUPLICATE_NAME`, unpatched in `nvidia-open 620.73.04` and `620.85.02`).
+- **Per-App iGPU Routing (`$HOME/.local/bin/igpu-run`):** Exporting `DRI_PRIME="pci-0000_00_02_0"` alongside `50_mesa.json`, `MESA_VK_DEVICE_SELECT="8086:46a6!"`, `__GLX_VENDOR_LIBRARY_NAME="mesa"`, and `LIBVA_DRIVER_NAME="iHD"` cleanly offloads Brave to Intel Iris Xe (reducing idle dGPU VRAM from `492 MiB` to `382 MiB`), but produces black windows in `kitty` under `dgpu:igpu` due to cross-GPU DMA-BUF incompatibility.
+- **Current Policy:** Use Arch Linux for desktop work and games comfortably under ~3.5 GiB VRAM; use Windows 11 dual-boot (WDDM Shared GPU Memory) for heavy ~4GB DX12 titles on `HDMI-A-2` until `#1540` is resolved upstream.
+
+---
+
+## CurseForge / *RLCraft* (Minecraft 1.12.2) Wrapper (`$HOME/.local/bin/curseforge-nvidia`)
+
+- Removed `__GL_YIELD="USLEEP"` (caused ~200ms PRIME mouse/frame-pacing lag) and `__GL_MaxFramesAllowed=1` (caused camera stutter).
+- Enabled P-core pinning (`taskset -cp 0-11 $$` on i7-12700H P-cores), Mesa `Zink` (`10de:25a0!`), `__GL_THREADED_OPTIMIZATIONS=1`, `vblank_mode=0`, `MESA_GLTHREAD=true`, and `5120 MB` G1GC JVM flags.
 
 ---
 
