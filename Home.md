@@ -14,4 +14,6 @@ Documentation, troubleshooting records, and hardware invariants for **DIYDesktop
 
 ## Wiki Pages
 
+- [[Architecture and Dotfiles|Architecture-and-Dotfiles]] — Repository layout, Home Manager flake wiring, progressive-disclosure AI agent rules, 3-layer GitOps/rclone sync, and kernel/GRUB configuration.
+- [[Desktop Shell: Quickshell and AGS|Desktop-Shell-Quickshell-and-AGS]] — Quickshell + AGS v3 architecture split, status bar, Dynamic Island, unified launcher, snipping overlay, control panels, and verification commands.
 - [[Gaming and Hybrid GPU Troubleshooting|Gaming-and-Hybrid-GPU-Troubleshooting]] — Diagnosing and fixing cross-GPU PRIME tearing stutter in XWayland dGPU games (`6afa21e`), plus hybrid-GPU Hyprland invariants.
